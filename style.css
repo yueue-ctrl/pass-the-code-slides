@@ -1,0 +1,14 @@
+:root { color-scheme: dark; font-family: Arial, "PingFang SC", sans-serif; background: #000; color: #24281f; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.deck { height: 100dvh; min-height: 240px; display: grid; place-items: center; padding: 44px 80px; position: relative; overflow: hidden; }
+.stage { width: min(100%, calc((100dvh - 88px) * 16 / 9)); aspect-ratio: 16 / 9; background: #fff; }
+iframe { display: block; width: 100%; height: 100%; border: 0; }
+.pagination { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 3px; }
+.pagination button { width: 36px; height: 24px; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.pagination button::before { content: ''; width: 13px; height: 2px; background: #67685f; transition: width .18s, height .18s, background .18s; }
+.pagination button:hover::before { background: #fff; }
+.pagination button[aria-current="step"]::before { width: 25px; height: 5px; background: #fff; }
+button:focus-visible { outline: 1px solid #d7ef79; outline-offset: 2px; }
+footer { position: absolute; bottom: 15px; left: 28px; right: 28px; display: flex; justify-content: space-between; font-size: 9px; letter-spacing: 1.5px; color: #93958a; }
+@media (max-width: 600px) { .deck { padding: 30px 48px 30px 12px; } .stage { width: min(100%, calc((100dvh - 60px) * 16 / 9)); } .pagination { right: 6px; } footer { left: 12px; right: 12px; font-size: 7px; } }
