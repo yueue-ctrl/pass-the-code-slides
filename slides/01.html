@@ -9,8 +9,9 @@ body { display: grid; place-items: center; }
 .window { position: absolute; inset: 0; overflow: hidden; }
 .picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .picture:first-child { right: auto; width: 82.647%; object-position: left center; clip-path: inset(0 100% 0 0); }
-.cover { clip-path: inset(0 0 0 0); }
-.cursor { position: absolute; left: 0; top: 0; height: 100%; aspect-ratio: 24 / 86; transform: translateX(-30%); background: transparent; border: 0; padding: 0; cursor: ew-resize; touch-action: none; }
+.cover { mask-image: linear-gradient(to right, #000, #000); }
+.cursor { position: absolute; left: 0; top: 0; height: 100%; aspect-ratio: 24 / 86; transform: translateX(calc(-30% + 1px)); background: transparent; border: 0; padding: 0; cursor: grab; touch-action: none; }
+.cursor:active { cursor: grabbing; }
 .cursor img { width: 100%; height: 100%; display: block; pointer-events: none; }
 .cursor:focus-visible { outline: 1px solid #888; outline-offset: 3px; }
 .hint { position: absolute; right: calc(100% + 4px); top: 50%; width: 30px; height: 30px; margin-top: -15px; padding: 5px; border: 0; border-radius: 50%; background: transparent; color: #777; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s; }
@@ -43,11 +44,15 @@ const timer = setTimeout(() => {
 }, 1400);
 function render(value) {
   progress = Math.max(0, Math.min(1, value));
-  cover.style.clipPath = `inset(0 0 0 ${progress * 100}%)`;
-  underneath.style.clipPath = `inset(0 ${100 - progress * 100 / .82647}% 0 0)`;
+  const edge = progress * area.clientWidth;
+  const mask = progress === 0 ? 'linear-gradient(#000, #000)' : progress === 1 ? 'linear-gradient(transparent, transparent)' : `linear-gradient(to right, transparent ${edge - 4}px, #000 ${edge + 4}px)`;
+  cover.style.maskImage = mask;
+  cover.style.webkitMaskImage = mask;
+  underneath.style.clipPath = progress === 0 ? 'inset(0 100% 0 0)' : `inset(0 calc(100% - ${edge + 4}px) 0 0)`;
   cursor.style.left = `${progress * 100}%`;
-  cursor.style.visibility = progress >= 1 ? 'hidden' : 'visible';
-  cursor.tabIndex = progress >= 1 ? -1 : 0;
+  cursor.style.opacity = Math.max(0, 1 - progress / .9);
+  cursor.style.visibility = progress >= .9 ? 'hidden' : 'visible';
+  cursor.tabIndex = progress >= .9 ? -1 : 0;
   cursor.setAttribute('aria-valuenow', Math.round(progress * 100));
 }
 function dismiss() {
@@ -80,7 +85,11 @@ cursor.addEventListener('pointermove', event => {
   if (startX === null) return;
   render(startProgress + (event.clientX - startX) / area.clientWidth);
 });
-function release() { startX = null; }
+function release() {
+  if (startX === null) return;
+  startX = null;
+  if (progress >= .9) complete();
+}
 cursor.addEventListener('pointerup', release);
 cursor.addEventListener('pointercancel', release);
 cursor.addEventListener('lostpointercapture', release);
