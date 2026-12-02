@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="shared.css">
+<style>
+body { background: #000; overflow: hidden; }
+video { display: block; width: 100%; height: auto; margin: 0; }
+</style>
+</head>
+<body>
+<video autoplay loop playsinline preload="auto" aria-label="演示视频"><source src="../assets/final-demo.mov"></video>
+<script>
+const video = document.querySelector('video');
+video.play().catch(() => { video.controls = true; });
+</script>
+<script src="bridge.js"></script>
+</body>
+</html>

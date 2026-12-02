@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="shared.css">
+<style>
+body { background: #000; display: grid; place-items: center; }
+video { display: block; width: auto; height: 86%; max-width: 88%; aspect-ratio: 2128 / 1986; object-fit: contain; border-radius: 24px; overflow: hidden; background: #000; }
+</style>
+</head>
+<body>
+<video autoplay playsinline preload="auto" poster="../assets/trophy-poster.jpg" aria-label="奖杯演示视频"><source src="../assets/trophy-demo.mov"></video>
+<script>
+const video = document.querySelector('video');
+video.play().catch(() => { video.controls = true; });
+</script>
+<script src="bridge.js"></script>
+</body>
+</html>

@@ -38,7 +38,7 @@ const cover = document.querySelector('.cover');
 const underneath = document.querySelector('.picture:first-child');
 const hint = document.querySelector('.hint');
 const cursor = document.querySelector('.cursor');
-let progress = 0, startX = null, startProgress = 0, animation = 0;
+let progress = 0, startX = null, startProgress = 0, animation = 0, completed = false;
 const timer = setTimeout(() => {
   if (progress === 0) { hint.classList.add('visible'); hint.tabIndex = 0; }
 }, 1400);
@@ -54,6 +54,10 @@ function render(value) {
   cursor.style.visibility = progress >= .9 ? 'hidden' : 'visible';
   cursor.tabIndex = progress >= .9 ? -1 : 0;
   cursor.setAttribute('aria-valuenow', Math.round(progress * 100));
+  if (progress === 1 && !completed) {
+    completed = true;
+    setTimeout(() => parent.postMessage({ type: 'slide:complete' }, '*'), 400);
+  }
 }
 function dismiss() {
   clearTimeout(timer);
@@ -65,8 +69,9 @@ function complete() {
   dismiss();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { render(1); return; }
   const from = progress, began = performance.now();
+  const duration = progress >= .9 ? 120 : 650;
   function tick(now) {
-    const t = Math.min(1, (now - began) / 1500);
+    const t = Math.min(1, (now - began) / duration);
     render(from + (1 - from) * (1 - Math.pow(1 - t, 3)));
     if (t < 1) animation = requestAnimationFrame(tick);
   }
@@ -84,6 +89,10 @@ cursor.addEventListener('pointerdown', event => {
 cursor.addEventListener('pointermove', event => {
   if (startX === null) return;
   render(startProgress + (event.clientX - startX) / area.clientWidth);
+  if (progress >= .9) {
+    startX = null;
+    complete();
+  }
 });
 function release() {
   if (startX === null) return;

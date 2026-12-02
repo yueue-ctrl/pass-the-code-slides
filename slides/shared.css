@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+html.pointer-idle, html.pointer-idle * { cursor: none !important; }
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 body { background: #fff; color: #24281f; font-family: Arial, "PingFang SC", sans-serif; }
 .slide { height: 100%; padding: 6% 7%; display: flex; flex-direction: column; position: relative; }
